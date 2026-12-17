@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bindayel Attendance</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#14283a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bindayel">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#14283a;--gold:#8a6a2a;--line:#e8e3d8;--green:#17694f;--red:#96372e;--amber:#a65300;--mute:#5f6b76}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#fbfaf7;color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;font-size:16px}
+  [hidden]{display:none!important}
+  header{text-align:center;padding:28px 16px 12px}
+  header img{border-radius:18px}
+  header h1{margin:8px 0 0;font-size:26px;font-weight:800;letter-spacing:4px}
+  header p{margin:2px 0;color:var(--gold);font-weight:700}
+  .wrap{max-width:440px;margin:0 auto;padding:0 20px 100px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0;text-align:left}
+  .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  input,select,button{font:500 17px Tajawal,Tahoma,sans-serif}
+  input,select{width:100%;height:50px;border:1px solid #d8d2c4;border-radius:14px;padding:0 16px;background:#fff;color:var(--ink);margin:6px 0}
+  .pw{position:relative}.pw input{padding-right:52px}
+  .eye{position:absolute;right:4px;top:8px;width:44px;height:44px;border:0;background:none;color:var(--mute)}
+  .btn{width:100%;height:50px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;margin:6px 0}
+  .btn:disabled{opacity:.35}
+  .link{background:none;border:0;color:var(--gold);font-weight:700;min-height:44px;text-decoration:underline;width:100%}
+  .msg{min-height:1.4em;color:var(--red);text-align:center}
+  .big{display:block;margin:18px auto;width:200px;height:200px;border-radius:50%;border:10px solid #dcece5;background:var(--green);color:#fff;font-size:28px;font-weight:800;line-height:1.2}
+  .big.out{background:var(--ink);border-color:#dde3ea}
+  .big:disabled{background:#9aa5ae;border-color:#e6e9ec}
+  #clock{text-align:center;font-size:56px;font-weight:800;margin:10px 0 0}
+  .sub{text-align:center;color:var(--mute)}
+  .badge{font-weight:800}
+  .ok{color:var(--green)}.late{color:var(--amber)}.no{color:var(--red)}.mute{color:var(--mute)}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line)}
+  nav button{flex:1;height:64px;border:0;background:none;color:var(--mute);font-weight:700;font-size:14px}
+  nav button.on{color:var(--gold)}
+  #done{position:fixed;inset:0;background:#fbfaf7;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+  #done h1{font-size:44px;margin:12px 0 0}
+  #done .t{font-size:56px;font-weight:800}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:8px 4px;border-bottom:1px solid var(--line)}
+  .x{background:var(--red);color:#fff;border:0;border-radius:10px;padding:8px;font-weight:800}
+  figure{display:inline-block;width:46%;margin:2%;vertical-align:top;font-size:13px}
+  figure img{width:100%;border-radius:12px}
+  #adminLogin,#admin{max-width:520px;margin:0 auto;padding:0 20px 40px}
+  #adminLogin button:not(.link):not(.x),#admin button:not(.link):not(.x){width:100%;height:50px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;margin:6px 0}
+  #adminLogin .link,#admin .link{background:none;border:0;color:var(--gold);font-weight:700;min-height:44px;text-decoration:underline;width:100%}
+</style>
+</head>
+<body>
+<header><img src="icons/apple-touch-icon.png" alt="" width="72"><h1>BINDAYEL</h1><p>Attendance | الحضور والانصراف</p></header>
+
+<div class="wrap" id="login">
+  <input id="id" placeholder="Employee code | الرقم الوظيفي" autocapitalize="off" aria-label="Employee code">
+  <div class="pw"><input id="pin" type="password" maxlength="6" inputmode="numeric" placeholder="PIN | الرمز السري" aria-label="PIN"><button class="eye" type="button" aria-label="Show PIN" data-eye="pin"></button></div>
+  <button class="btn" onclick="signIn()">Login | دخول</button>
+  <p class="msg" id="lmsg" role="status"></p>
+  <button class="link" onclick="forgot()">Forgot PIN? | نسيت الرمز</button>
+  <button class="link" style="color:var(--mute);margin-top:30px" onclick="show('adminLogin')">Admin login</button>
+</div>
+
+<div class="wrap" id="homeTab" hidden>
+  <h2 id="who" style="margin:8px 0 0"></h2>
+  <div class="sub" id="shiftTxt"></div>
+  <div id="clock"></div>
+  <button class="big" id="bigBtn" onclick="go()">Punch In</button>
+  <p class="msg" id="msg" role="status"></p>
+  <div id="todayList"></div>
+  <input id="cam" type="file" accept="image/*" capture="user" hidden>
+</div>
+
+<div class="wrap" id="historyTab" hidden>
+  <h2 style="margin:8px 0">My History</h2>
+  <div class="row"><div class="card" style="flex:1;text-align:center"><div style="font-size:30px;font-weight:800" class="ok" id="hPres">0</div>Present</div><div class="card" style="flex:1;text-align:center"><div style="font-size:30px;font-weight:800" class="late" id="hLate">0</div>Late</div></div>
+  <div id="hList"></div>
+</div>
+
+<div class="wrap" id="profileTab" hidden>
+  <h2 style="margin:8px 0">Profile</h2>
+  <div class="card"><div class="row"><span>Name</span><b id="pName"></b></div></div>
+  <div class="card"><div class="row"><span>Emp code</span><b id="pId"></b></div></div>
+  <div class="card"><div class="row"><span>Branch</span><b id="pBr"></b></div></div>
+  <div class="card"><div class="row"><span>Shift</span><b id="pShift"></b></div></div>
+  <h3>Change PIN | تغيير الرمز</h3>
+  <div class="pw"><input id="old" type="password" maxlength="6" inputmode="numeric" placeholder="Old PIN" aria-label="Old PIN"><button class="eye" type="button" aria-label="Show" data-eye="old"></button></div>
+  <div class="pw"><input id="new1" type="password" maxlength="6" inputmode="numeric" placeholder="New PIN (6 numbers)" aria-label="New PIN"><button class="eye" type="button" aria-label="Show" data-eye="new1"></button></div>
+  <div class="pw"><input id="new2" type="password" maxlength="6" inputmode="numeric" placeholder="New PIN again" aria-label="New PIN again"><button class="eye" type="button" aria-label="Show" data-eye="new2"></button></div>
+  <button class="btn" onclick="changeMyPin()">Change PIN</button>
+  <p class="msg" id="pmsg" role="status"></p>
+  <button class="btn" style="background:#fff;color:var(--red);border:1px solid var(--red)" onclick="logout()">Logout | خروج</button>
+</div>
+
+<nav id="nav" hidden>
+  <button data-t="homeTab" class="on" onclick="tab('homeTab')">Home</button>
+  <button data-t="historyTab" onclick="tab('historyTab')">History</button>
+  <button data-t="profileTab" onclick="tab('profileTab')">Profile</button>
+</nav>
+
+<div id="camBox" hidden style="position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center">
+  <video id="vid" playsinline muted style="width:100%;max-height:80vh;object-fit:cover;transform:scaleX(-1)"></video>
+  <div id="count" style="position:absolute;font-size:120px;font-weight:800;color:#fff;text-shadow:0 2px 12px #000"></div>
+  <p style="color:#fff">Look at the camera | انظر إلى الكاميرا</p>
+</div>
+
+<div id="done" hidden>
+  <svg width="130" height="130" viewBox="0 0 24 24" fill="none" stroke="#17694f" stroke-width="1.8" role="img" aria-label="Saved"><circle cx="12" cy="12" r="10"></circle><path d="M7 12.5l3.2 3L17 9"></path></svg>
+  <h1>Saved</h1><div class="t" id="doneT"></div><p class="sub" id="doneK"></p>
+  <button class="btn" style="max-width:260px" onclick="$('done').hidden = true">Done</button>
+</div>
+
+<section id="adminLogin" hidden>
+  <h2>Admin</h2>
+  <input id="pass" type="password" placeholder="Admin password">
+  <button onclick="run('listStaff', [], draw)">Login</button>
+  <p id="amsg" role="status"></p>
+  <button class="link" onclick="page('login')">Back</button>
+</section>
+<section id="admin" hidden>
+  <h3>Add employee</h3>
+  <input id="aid" placeholder="ID (letters or numbers)">
+  <input id="name" placeholder="Name">
+  <input id="dept" placeholder="Department">
+  <button onclick="run('addStaff', [v('aid'), v('name'), v('dept')], draw)">Add</button>
+  <h3>Forgot PIN requests</h3>
+  <button onclick="run('forgotList', [], showForgot)">Check requests</button>
+  <p id="freq" style="white-space:pre-line"></p>
+  <h3>Change employee PIN</h3>
+  <input id="rid" placeholder="Employee ID">
+  <input id="rpin" maxlength="6" inputmode="numeric" placeholder="New PIN (6 numbers)">
+  <button onclick="run('resetPin', [v('rid'), v('rpin')], draw)">Change PIN</button>
+  <h3>Excel report</h3>
+  <input id="month" type="month">
+  <button onclick="run('report', [v('month')], save)">Download</button>
+  <p id="bmsg" role="status"></p>
+  <div style="overflow-x:auto"><table id="list"></table></div>
+  <h3>Photos</h3>
+  <input id="day" type="date">
+  <button onclick="run('photos', [v('day')], gallery)">Show photos</button>
+  <div id="pics"></div>
+  <button class="link" onclick="logout()">Logout</button>
+</section>
+<script>
+  const API = 'https://script.google.com/macros/s/AKfycbyiTAu0CrTP_9xuL2t6ORLs7xGjAPeOaJh8_uR4aaFhL4JDIhloEN6REw2bdInexxVP/exec';
+  function makeRun(ok, fail) {
+    return new Proxy({}, {get: (t, k) =>
+      k === 'withSuccessHandler' ? f => makeRun(f, fail) :
+      k === 'withFailureHandler' ? f => makeRun(ok, f) :
+      (...args) => {
+        fetch(API, {method: 'POST', body: JSON.stringify({fn: k, args: args})})
+          .then(r => r.json())
+          .then(d => d.error ? fail({message: d.error}) : ok(d.result))
+          .catch(e => fail(e));
+      }});
+  }
+  window.google = {script: {get run() { return makeRun(() => {}, () => {}); }}};
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const $ = x => document.getElementById(x);
+  const SECTIONS = ['login','homeTab','historyTab','profileTab','adminLogin','admin'];
+  let user, info, photo;
+  function show(s) { SECTIONS.forEach(x => $(x).hidden = x !== s); $('nav').hidden = !['homeTab','historyTab','profileTab'].includes(s); }
+  function page(p) { show(p); }
+  function tab(t) {
+    show(t);
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    if (t === 'historyTab') loadHistory();
+  }
+  document.querySelectorAll('[data-eye]').forEach(b => {
+    b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+    b.onclick = () => { const i = $(b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; };
+  });
+  function logout() {
+    ['pass','pin','old','new1','new2'].forEach(i => $(i).value = '');
+    $('pmsg').textContent = ''; $('list').textContent = ''; $('pics').textContent = '';
+    user = null; show('login');
+  }
+  function tick() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Riyadh'}); }
+  tick(); setInterval(tick, 10000);
+
+  function render(r) {
+    info = r;
+    $('who').textContent = r.name;
+    $('shiftTxt').textContent = r.branch + ' · Shift ' + r.shift;
+    $('pName').textContent = r.name; $('pId').textContent = r.id; $('pBr').textContent = r.branch; $('pShift').textContent = r.shift;
+    const b = $('bigBtn');
+    b.textContent = r.next === 'OUT' ? 'Punch Out' : 'Punch In';
+    b.className = 'big' + (r.next === 'OUT' ? ' out' : '');
+    b.disabled = !r.next;
+    if (!r.next) b.textContent = 'Done today';
+    const l = $('todayList'); l.textContent = '';
+    r.punches.forEach(p => {
+      const d = document.createElement('div'); d.className = 'card row';
+      const a = document.createElement('span'); a.textContent = p.type === 'IN' ? 'Punch In' : 'Punch Out';
+      const t = document.createElement('b'); t.textContent = p.time;
+      d.append(a, t); l.appendChild(d);
+    });
+  }
+  function signIn() {
+    $('lmsg').textContent = 'Please wait... | انتظر';
+    user = [$('id').value, $('pin').value];
+    google.script.run
+      .withSuccessHandler(r => {
+        $('lmsg').textContent = r.error || '';
+        if (r.error) return;
+        $('msg').textContent = ''; render(r); tab('homeTab');
+      })
+      .withFailureHandler(() => $('lmsg').textContent = 'No connection. Try again. | أعد المحاولة')
+      .login(user[0], user[1]);
+  }
+  function go() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('cam').value = ''; $('cam').click(); return; }
+    $('msg').textContent = '';
+    navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}, audio: false}).then(stream => {
+      const v = $('vid');
+      v.srcObject = stream;
+      $('camBox').hidden = false;
+      v.play().then(() => {
+        let n = 3;
+        $('count').textContent = n;
+        const t = setInterval(() => {
+          n--;
+          if (n > 0) return $('count').textContent = n;
+          clearInterval(t);
+          const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+          const c = document.createElement('canvas');
+          c.width = v.videoWidth * k; c.height = v.videoHeight * k;
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          photo = c.toDataURL('image/jpeg', 0.7).split(',')[1];
+          stream.getTracks().forEach(x => x.stop());
+          $('camBox').hidden = true; $('count').textContent = '';
+          afterPhoto();
+        }, 1000);
+      });
+    }).catch(() => { $('msg').textContent = 'Please allow the camera | اسمح بالكاميرا'; });
+  }
+  function afterPhoto() {
+    $('bigBtn').disabled = true;
+    $('msg').textContent = 'Please wait... | انتظر';
+    if (!navigator.geolocation) return send(null);
+    navigator.geolocation.getCurrentPosition(
+      p => send({lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}),
+      () => send(null),
+      {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
+  }
+  function send(loc) {
+    google.script.run
+      .withSuccessHandler(r => {
+        $('bigBtn').disabled = false;
+        if (r.error) { $('msg').textContent = r.error; render(info); return; }
+        $('msg').textContent = '';
+        render(r.info);
+        $('doneT').textContent = r.time;
+        $('doneK').textContent = (r.type === 'IN' ? 'Punch In' : 'Punch Out') + ' recorded with photo and location';
+        $('done').hidden = false;
+      })
+      .withFailureHandler(() => { $('bigBtn').disabled = false; $('msg').textContent = 'Not saved. Try again. | لم يتم الحفظ'; })
+      .punch(user[0], user[1], loc, photo);
+  }
+  $('cam').onchange = () => {
+    const f = $('cam').files[0];
+    if (!f) return;
+    $('bigBtn').disabled = true;
+    $('msg').textContent = 'Please wait... | انتظر';
+    const img = new Image();
+    img.onerror = () => { $('bigBtn').disabled = false; $('msg').textContent = 'Photo error. Try again.'; };
+    img.onload = () => {
+      const k = Math.min(1, 640 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      photo = c.toDataURL('image/jpeg', 0.7).split(',')[1];
+      URL.revokeObjectURL(img.src);
+      if (!navigator.geolocation) return send(null);
+      navigator.geolocation.getCurrentPosition(
+        p => send({lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}),
+        () => send(null),
+        {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
+    };
+    img.src = URL.createObjectURL(f);
+  };
+  function loadHistory() {
+    $('hList').textContent = 'Loading...';
+    google.script.run
+      .withSuccessHandler(r => {
+        const box = $('hList'); box.textContent = '';
+        if (r.error) { box.textContent = r.error; return; }
+        $('hPres').textContent = r.present; $('hLate').textContent = r.late;
+        r.days.forEach(d => {
+          const c = document.createElement('div'); c.className = 'card row';
+          const a = document.createElement('span'); a.textContent = d.day + ' ' + d.date.slice(8) + (d.times ? ' · ' + d.times : '');
+          const s = document.createElement('b'); s.textContent = d.status;
+          s.className = {'On time':'ok','Late':'late','Absent':'no'}[d.status] || 'mute';
+          c.append(a, s); box.appendChild(c);
+        });
+      })
+      .withFailureHandler(() => $('hList').textContent = 'Not loaded. Try again.')
+      .history(user[0], user[1]);
+  }
+  function changeMyPin() {
+    const n = $('new1').value.trim();
+    if (n !== $('new2').value.trim()) return $('pmsg').textContent = 'New PINs do not match';
+    $('pmsg').textContent = 'Please wait...';
+    google.script.run
+      .withSuccessHandler(t => {
+        $('pmsg').textContent = t;
+        if (t !== 'PIN changed') return;
+        user[1] = n; $('old').value = $('new1').value = $('new2').value = '';
+      })
+      .withFailureHandler(() => $('pmsg').textContent = 'Not changed. Try again.')
+      .changePin(user[0], $('old').value, n);
+  }
+  function forgot() {
+    const id = $('id').value.trim();
+    if (!id) return $('lmsg').textContent = 'Type your employee code first | اكتب الرقم الوظيفي';
+    google.script.run
+      .withSuccessHandler(t => $('lmsg').textContent = t)
+      .withFailureHandler(() => $('lmsg').textContent = 'Try again.')
+      .forgotPin(id);
+  }
+  const v = id => document.getElementById(id).value;
+  const msg = t => document.getElementById($('admin').hidden ? 'amsg' : 'bmsg').textContent = t;
+  function run(fn, args, done) {
+    msg('Please wait...');
+    google.script.run
+      .withSuccessHandler(r => { msg(''); done(r); if (fn === 'listStaff') page('admin'); })
+      .withFailureHandler(e => msg(e.message))
+      [fn](v('pass'), ...args);
+  }
+  function draw(rows) {
+    const t = document.getElementById('list');
+    t.textContent = '';
+    [['ID', 'PIN', 'Name', 'Department'], ...rows].forEach((r, i) => {
+      const tr = t.insertRow();
+      r.slice(0, 4).forEach(c => tr.insertCell().textContent = c);
+      if (!i) return;
+      const b = document.createElement('button');
+      b.textContent = 'Remove'; b.className = 'x';
+      let sure = false;
+      b.onclick = () => {
+        if (!sure) { sure = true; b.textContent = 'Tap again'; return; }
+        run('removeStaff', [r[0]], draw);
+      };
+      tr.insertCell().appendChild(b);
+    });
+  }
+  function save(f) {
+    if (!f) return;
+    const a = document.createElement('a');
+    a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + f.b64;
+    a.download = f.name;
+    a.textContent = 'Tap here if download did not start';
+    document.getElementById($('admin').hidden ? 'amsg' : 'bmsg').appendChild(a);
+    a.click();
+  }
+  function gallery(rows) {
+    const box = $('pics');
+    box.textContent = rows.length ? '' : 'No punches on this day';
+    rows.forEach(r => {
+      const f = document.createElement('figure');
+      if (r.img) {
+        const i = document.createElement('img');
+        i.src = 'data:image/jpeg;base64,' + r.img; i.alt = r.name;
+        f.appendChild(i);
+      }
+      const t = document.createElement('figcaption');
+      t.textContent = r.name + ' (' + r.id + ') ' + r.type + ' ' + r.time;
+      f.appendChild(t);
+      if (r.map) {
+        const a = document.createElement('a');
+        a.href = r.map; a.target = '_blank'; a.textContent = 'Map';
+        f.appendChild(a);
+      }
+      box.appendChild(f);
+    });
+  }
+  function showForgot(rows) { $('freq').textContent = rows.join('\n') || 'No requests'; }
+</script>
+</body>
+</html>
