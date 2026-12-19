@@ -187,9 +187,8 @@
     <h2 style="margin:4px 0">Reports</h2>
     <label>From<input id="rFrom" type="date"></label>
     <label>To<input id="rTo" type="date"></label>
-    <select id="rBranch" aria-label="Branch" onchange="updRepEmp()"></select>
-    <select id="rDept" aria-label="Department" onchange="updRepEmp()"></select>
-    <select id="rEmp" aria-label="Employee"></select>
+    <input id="rEmp" list="empList" placeholder="Employee code (empty = all)" aria-label="Employee code" autocapitalize="characters" autocomplete="off">
+    <datalist id="empList"></datalist>
     <button class="btn" onclick="getReport()">Create Excel report</button>
     <div id="dlBox"></div>
   </div>
@@ -448,8 +447,7 @@
   function setData(d) {
     D = d;
     const br = d.branches.map(b => [b[0], b[0]]);
-    fillSel('tBranch', br, 'All branches'); fillSel('rBranch', br, 'All branches'); fillSel('eBranch', br, null);
-    fillSel('rDept', [...new Set(d.staff.map(s => s[3]).filter(Boolean))].map(x => [x, x]), 'All departments');
+    fillSel('tBranch', br, 'All branches'); fillSel('eBranch', br, null);
     updRepEmp();
     drawStaff(); drawSetup();
     const f = $('fList'); f.textContent = d.forgot.length ? '' : 'No requests';
@@ -520,12 +518,12 @@
   function addHol() { call('addHoliday', [$('hDate').value, $('hName').value], d => { setData(d); $('hName').value = ''; }); }
   function updRepEmp() {
     if (!D) return;
-    const br = $('rBranch').value, dp = $('rDept').value;
-    fillSel('rEmp', D.staff.filter(s => (!br || s[5] === br) && (!dp || s[3] === dp)).map(s => [s[0], s[2] + ' (' + s[0] + ')']), 'All employees');
+    const dl = $('empList'); dl.textContent = '';
+    D.staff.forEach(s => { const o = document.createElement('option'); o.value = s[0]; o.label = s[2]; dl.appendChild(o); });
   }
   function getReport() {
     $('dlBox').textContent = '';
-    call('report', [$('rFrom').value, $('rTo').value, $('rBranch').value, $('rDept').value, $('rEmp').value], f => {
+    call('report', [$('rFrom').value, $('rTo').value, '', '', $('rEmp').value.trim()], f => {
       const bin = atob(f.b64), u8 = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
