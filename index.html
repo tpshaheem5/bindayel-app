@@ -458,6 +458,7 @@
     });
   }
   function atab(t) {
+    msg('');
     document.querySelectorAll('.apage').forEach(p => p.hidden = p.id !== t);
     document.querySelectorAll('#anav button[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === t));
     if (t === 'aToday') { if (!$('tDate').value) $('tDate').value = TODAY; loadToday(); }
@@ -542,7 +543,6 @@
           $('dlBox').appendChild(sb);
         }
       } catch (e) {}
-      msg('Report ready: ' + f.rows + ' rows');
     });
   }
   function getPhotos() { call('photos', [$('pDate').value, $('pSearch').value], rows => {
