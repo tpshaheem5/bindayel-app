@@ -172,8 +172,11 @@
       <select id="eActive" aria-label="Status"><option>Active</option><option>Inactive</option></select>
       <button class="btn" onclick="saveEmp()">Save</button>
       <button class="link" onclick="clearEmp()">Clear form</button>
-      <input id="ePin" autocapitalize="off" autocomplete="off" placeholder="New password to reset">
-      <button class="btn" style="background:#fff;color:var(--ink);border:1px solid var(--ink)" onclick="resetEmpPin()">Reset password</button>
+    </div>
+    <div class="card"><b>Reset password</b>
+      <input id="rId" placeholder="Employee code" autocapitalize="off">
+      <input id="rPin" placeholder="New password to reset" autocapitalize="off" autocomplete="off">
+      <button class="btn" onclick="resetEmpPin()">Reset password</button>
     </div>
     <div class="card" id="fCard"><b>Forgot password requests</b><div id="fList"></div></div>
     <input id="sSearch" placeholder="Search name or emp code" aria-label="Search" oninput="drawStaff()">
@@ -449,7 +452,11 @@
     fillSel('rEmp', d.staff.map(s => [s[0], s[2] + ' (' + s[0] + ')']), 'All employees');
     drawStaff(); drawSetup();
     const f = $('fList'); f.textContent = d.forgot.length ? '' : 'No requests';
-    d.forgot.forEach(x => { const c = el('div', x); c.style.padding = '6px 0'; f.appendChild(c); });
+    d.forgot.forEach(x => {
+      const c = el('div', '', 'row'); c.style.padding = '6px 0';
+      c.append(el('span', x), smallBtn('Use', () => { $('rId').value = x.split(' - ')[0]; $('rPin').focus(); }));
+      f.appendChild(c);
+    });
   }
   function atab(t) {
     document.querySelectorAll('.apage').forEach(p => p.hidden = p.id !== t);
@@ -481,14 +488,14 @@
       const top = el('div', '', 'row'); top.append(el('span', s[2] + ' · ' + s[0]), el('b', s[6] === 'No' ? 'Inactive' : 'Active', s[6] === 'No' ? 'mute' : 'ok'));
       c.appendChild(top); c.appendChild(el('div', (s[5] || '') + ' · ' + (s[3] || '') + ' · Password ' + s[1], 'mute'));
       const row = el('div', '', 'row'); row.style.marginTop = '8px';
-      row.append(smallBtn('Edit', () => { $('eId').value = s[0]; $('eName').value = s[2]; $('eDept').value = s[3]; $('eBranch').value = s[5]; $('eActive').value = s[6] === 'No' ? 'Inactive' : 'Active'; window.scrollTo(0, 0); }));
+      row.append(smallBtn('Edit', () => { $('eId').value = $('rId').value = s[0]; $('eName').value = s[2]; $('eDept').value = s[3]; $('eBranch').value = s[5]; $('eActive').value = s[6] === 'No' ? 'Inactive' : 'Active'; window.scrollTo(0, 0); }));
       row.append(smallBtn('Delete', () => { if (confirm('Delete ' + s[2] + '? Old punches stay. Inactive is safer.')) call('removeStaff', [s[0]], setData); }, true));
       c.appendChild(row); box.appendChild(c);
     });
   }
-  function clearEmp() { ['eId','eName','eDept','ePin'].forEach(i => $(i).value = ''); $('eActive').value = 'Active'; }
+  function clearEmp() { ['eId','eName','eDept'].forEach(i => $(i).value = ''); $('eActive').value = 'Active'; }
   function saveEmp() { call('saveStaff', [$('eId').value, $('eName').value, $('eDept').value, $('eBranch').value, $('eActive').value === 'Inactive' ? 'No' : 'Yes'], d => { setData(d); clearEmp(); msg('Saved'); }); }
-  function resetEmpPin() { call('resetPin', [$('eId').value, $('ePin').value], d => { setData(d); $('ePin').value = ''; msg('Password changed'); }); }
+  function resetEmpPin() { call('resetPin', [$('rId').value, $('rPin').value], d => { setData(d); $('rPin').value = ''; msg('Password changed'); }); }
   function drawSetup() {
     const b = $('bList'); b.textContent = '';
     D.branches.forEach(r => {
