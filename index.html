@@ -187,10 +187,11 @@
     <h2 style="margin:4px 0">Reports</h2>
     <label>From<input id="rFrom" type="date"></label>
     <label>To<input id="rTo" type="date"></label>
-    <select id="rBranch" aria-label="Branch"></select>
-    <select id="rDept" aria-label="Department"></select>
+    <select id="rBranch" aria-label="Branch" onchange="updRepEmp()"></select>
+    <select id="rDept" aria-label="Department" onchange="updRepEmp()"></select>
     <select id="rEmp" aria-label="Employee"></select>
-    <button class="btn" onclick="getReport()">Download Excel</button>
+    <button class="btn" onclick="getReport()">Create Excel report</button>
+    <div id="dlBox"></div>
   </div>
 
   <div class="apage" id="aPhotos" hidden>
@@ -449,7 +450,7 @@
     const br = d.branches.map(b => [b[0], b[0]]);
     fillSel('tBranch', br, 'All branches'); fillSel('rBranch', br, 'All branches'); fillSel('eBranch', br, null);
     fillSel('rDept', [...new Set(d.staff.map(s => s[3]).filter(Boolean))].map(x => [x, x]), 'All departments');
-    fillSel('rEmp', d.staff.map(s => [s[0], s[2] + ' (' + s[0] + ')']), 'All employees');
+    updRepEmp();
     drawStaff(); drawSetup();
     const f = $('fList'); f.textContent = d.forgot.length ? '' : 'No requests';
     d.forgot.forEach(x => {
@@ -517,11 +518,35 @@
     call('saveBranch', [$('bName').value, $('bS1').value, $('bE1').value, sp ? $('bS2').value : '', sp ? $('bE2').value : '', $('bGrace').value, $('bOff').value], d => { setData(d); msg('Saved'); });
   }
   function addHol() { call('addHoliday', [$('hDate').value, $('hName').value], d => { setData(d); $('hName').value = ''; }); }
-  function getReport() { call('report', [$('rFrom').value, $('rTo').value, $('rBranch').value, $('rDept').value, $('rEmp').value], f => {
-    const a = document.createElement('a');
-    a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + f.b64;
-    a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); msg('Downloaded ' + f.name);
-  }); }
+  function updRepEmp() {
+    if (!D) return;
+    const br = $('rBranch').value, dp = $('rDept').value;
+    fillSel('rEmp', D.staff.filter(s => (!br || s[5] === br) && (!dp || s[3] === dp)).map(s => [s[0], s[2] + ' (' + s[0] + ')']), 'All employees');
+  }
+  function getReport() {
+    $('dlBox').textContent = '';
+    call('report', [$('rFrom').value, $('rTo').value, $('rBranch').value, $('rDept').value, $('rEmp').value], f => {
+      const bin = atob(f.b64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      const blob = new Blob([u8], {type: type});
+      const a = el('a', 'Tap here to download (' + f.rows + ' rows)', 'btn');
+      a.href = URL.createObjectURL(blob); a.download = f.name;
+      a.style.cssText = 'display:block;text-align:center;line-height:50px;text-decoration:none';
+      $('dlBox').appendChild(a);
+      $('dlBox').appendChild(el('div', f.name, 'sub'));
+      try {
+        const file = new File([blob], f.name, {type: type});
+        if (navigator.canShare && navigator.canShare({files: [file]})) {
+          const sb = el('button', 'Share / save file', 'btn');
+          sb.style.cssText = 'background:#fff;color:#14283a;border:1px solid #14283a';
+          sb.onclick = () => navigator.share({files: [file]}).catch(() => {});
+          $('dlBox').appendChild(sb);
+        }
+      } catch (e) {}
+      msg('Report ready: ' + f.rows + ' rows');
+    });
+  }
   function getPhotos() { call('photos', [$('pDate').value, $('pSearch').value], rows => {
     const box = $('pics'); box.textContent = rows.length ? '' : 'No punches on this day';
     rows.forEach(r => {
