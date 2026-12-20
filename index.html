@@ -271,12 +271,18 @@
     user = null; show('login');
   }
   function tick() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Riyadh'}); }
-  tick(); setInterval(tick, 10000);
+  function tick2() { tick(); greet(); }
+  tick(); setInterval(tick2, 10000);
 
+  function greet() {
+    if (!info) return;
+    const h = parseInt(new Intl.DateTimeFormat('en-GB', {hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Riyadh'}).format(new Date()), 10);
+    const g = h >= 5 && h < 12 ? ['Good morning', 'صباح الخير'] : h >= 12 && h < 17 ? ['Good afternoon', 'طاب يومك'] : ['Good evening', 'مساء الخير'];
+    $('hi').textContent = g[0] + ', ' + info.name; $('hiAr').textContent = g[1];
+  }
   function render(r) {
     info = r;
-    const g = !r.punches.length ? ['Good morning', 'صباح الخير'] : r.next === 'OUT' ? ['Good evening', 'مساء الخير'] : r.next === 'IN' ? ['Welcome back', 'أهلاً بعودتك'] : ['See you tomorrow', 'نراك غداً'];
-    $('hi').textContent = g[0] + ', ' + r.name; $('hiAr').textContent = g[1];
+    greet();
     $('shiftTxt').textContent = r.branch + ' · ' + r.shift.replace(/–/g, '–');
     $('pName').textContent = r.name; $('pId').textContent = r.id; $('pBr').textContent = r.branch; $('pShift').textContent = r.shift;
     const b = $('bigBtn');
@@ -333,11 +339,7 @@
   function afterPhoto() {
     $('bigBtn').disabled = true;
     $('msg').textContent = 'Please wait... | انتظر';
-    if (!navigator.geolocation) return send(null);
-    navigator.geolocation.getCurrentPosition(
-      p => send({lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}),
-      () => send(null),
-      {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
+    send(null);
   }
   function send(loc) {
     google.script.run
@@ -347,7 +349,7 @@
         $('msg').textContent = '';
         render(r.info);
         $('doneT').textContent = r.time;
-        $('doneK').textContent = (r.type === 'IN' ? 'Punch In' : 'Punch Out') + ' recorded with photo and location';
+        $('doneK').textContent = (r.type === 'IN' ? 'Punch In' : 'Punch Out') + ' recorded with photo';
         $('done').hidden = false;
       })
       .withFailureHandler(() => { $('bigBtn').disabled = false; $('msg').textContent = 'Not saved. Try again. | لم يتم الحفظ'; })
@@ -367,11 +369,7 @@
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       photo = c.toDataURL('image/jpeg', 0.7).split(',')[1];
       URL.revokeObjectURL(img.src);
-      if (!navigator.geolocation) return send(null);
-      navigator.geolocation.getCurrentPosition(
-        p => send({lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}),
-        () => send(null),
-        {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
+      send(null);
     };
     img.src = URL.createObjectURL(f);
   };
