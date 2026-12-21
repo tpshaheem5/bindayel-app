@@ -51,6 +51,8 @@
   .dchip b{font-size:20px}
   nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
   nav button svg{width:22px;height:22px}
+  nav button small{font-size:11px;font-weight:600}
+  .big small{display:block;font-size:18px;font-weight:700;margin-top:4px}
   .wrap{padding-bottom:110px}
   .big{display:block;margin:18px auto;width:200px;height:200px;border-radius:50%;border:10px solid #dcece5;background:var(--green);color:#fff;font-size:28px;font-weight:800;line-height:1.2}
   .big.out{background:var(--ink);border-color:#dde3ea}
@@ -83,10 +85,10 @@
 
 <div class="wrap" id="login">
   <input id="id" placeholder="Employee code | الرقم الوظيفي" autocapitalize="off" aria-label="Employee code">
-  <div class="pw"><input id="pin" autocapitalize="off" autocomplete="off" type="password" placeholder="Password | الرمز السري" aria-label="Password"><button class="eye" type="button" aria-label="Show Password" data-eye="pin"></button></div>
+  <div class="pw"><input id="pin" autocapitalize="off" autocomplete="off" type="password" placeholder="Password | كلمة المرور" aria-label="Password"><button class="eye" type="button" aria-label="Show Password" data-eye="pin"></button></div>
   <button class="btn" onclick="signIn()">Login | دخول</button>
   <p class="msg" id="lmsg" role="status"></p>
-  <button class="link" onclick="forgot()">Forgot password? | نسيت الرمز</button>
+  <button class="link" onclick="forgot()">Forgot password? | نسيت كلمة المرور</button>
   <button class="link" style="color:var(--mute);margin-top:30px" onclick="show('adminLogin')">Admin login</button>
 </div>
 
@@ -95,35 +97,36 @@
   <div id="clock"></div>
   <button class="big" id="bigBtn" onclick="go()">Punch In</button>
   <p class="msg" id="msg" role="status"></p>
+  <button class="link" id="bioReset" hidden onclick="bioReset()">Reset Face ID / fingerprint setup | إعادة الإعداد</button>
   <div id="todayList"></div>
   <input id="cam" type="file" accept="image/*" capture="user" hidden>
 </div>
 
 <div class="wrap" id="historyTab" hidden>
-  <h2 style="margin:8px 0">My History</h2>
-  <div class="row"><div class="card" style="flex:1;text-align:center"><div style="font-size:30px;font-weight:800" class="ok" id="hPres">0</div>Present</div><div class="card" style="flex:1;text-align:center"><div style="font-size:30px;font-weight:800" class="late" id="hLate">0</div>Late</div></div>
+  <h2 style="margin:8px 0">My History | سجلي</h2>
+  <div class="row"><div class="card" style="flex:1;text-align:center"><div style="font-size:30px;font-weight:800" class="ok" id="hPres">0</div>Present | حاضر</div><div class="card" style="flex:1;text-align:center"><div style="font-size:30px;font-weight:800" class="late" id="hLate">0</div>Late | متأخر</div></div>
   <div id="hList"></div>
 </div>
 
 <div class="wrap" id="profileTab" hidden>
-  <h2 style="margin:8px 0">Profile</h2>
-  <div class="card"><div class="row"><span>Name</span><b id="pName"></b></div></div>
-  <div class="card"><div class="row"><span>Emp code</span><b id="pId"></b></div></div>
-  <div class="card"><div class="row"><span>Branch</span><b id="pBr"></b></div></div>
-  <div class="card"><div class="row"><span>Shift</span><b id="pShift"></b></div></div>
-  <h3>Change password | تغيير الرمز</h3>
-  <div class="pw"><input id="old" autocapitalize="off" autocomplete="off" type="password" placeholder="Old password" aria-label="Old password"><button class="eye" type="button" aria-label="Show" data-eye="old"></button></div>
-  <div class="pw"><input id="new1" autocapitalize="off" autocomplete="off" type="password" placeholder="New password (6-20 characters)" aria-label="New password"><button class="eye" type="button" aria-label="Show" data-eye="new1"></button></div>
-  <div class="pw"><input id="new2" autocapitalize="off" autocomplete="off" type="password" placeholder="New password again" aria-label="New password again"><button class="eye" type="button" aria-label="Show" data-eye="new2"></button></div>
-  <button class="btn" onclick="changeMyPin()">Change password</button>
+  <h2 style="margin:8px 0">Profile | الملف الشخصي</h2>
+  <div class="card"><div class="row"><span>Name | الاسم</span><b id="pName"></b></div></div>
+  <div class="card"><div class="row"><span>Emp code | الرقم الوظيفي</span><b id="pId"></b></div></div>
+  <div class="card"><div class="row"><span>Branch | الفرع</span><b id="pBr"></b></div></div>
+  <div class="card"><div class="row"><span>Shift | الدوام</span><b id="pShift"></b></div></div>
+  <h3>Change password | تغيير كلمة المرور</h3>
+  <div class="pw"><input id="old" autocapitalize="off" autocomplete="off" type="password" placeholder="Old password | كلمة المرور القديمة" aria-label="Old password"><button class="eye" type="button" aria-label="Show" data-eye="old"></button></div>
+  <div class="pw"><input id="new1" autocapitalize="off" autocomplete="off" type="password" placeholder="New password | كلمة المرور الجديدة" aria-label="New password"><button class="eye" type="button" aria-label="Show" data-eye="new1"></button></div>
+  <div class="pw"><input id="new2" autocapitalize="off" autocomplete="off" type="password" placeholder="New password again | أعد كلمة المرور الجديدة" aria-label="New password again"><button class="eye" type="button" aria-label="Show" data-eye="new2"></button></div>
+  <button class="btn" onclick="changeMyPin()">Change password | تغيير كلمة المرور</button>
   <p class="msg" id="pmsg" role="status"></p>
   <button class="btn" style="background:#fff;color:var(--red);border:1px solid var(--red)" onclick="logout()">Logout | خروج</button>
 </div>
 
 <nav id="nav" hidden>
-  <button data-t="homeTab" class="on" onclick="tab('homeTab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg><span>Home</span></button>
-  <button data-t="historyTab" onclick="tab('historyTab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>History</span></button>
-  <button data-t="profileTab" onclick="tab('profileTab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg><span>Profile</span></button>
+  <button data-t="homeTab" class="on" onclick="tab('homeTab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg><span>Home</span><small>الرئيسية</small></button>
+  <button data-t="historyTab" onclick="tab('historyTab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>History</span><small>السجل</small></button>
+  <button data-t="profileTab" onclick="tab('profileTab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg><span>Profile</span><small>الملف الشخصي</small></button>
 </nav>
 
 <div id="camBox" hidden style="position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center">
@@ -134,8 +137,8 @@
 
 <div id="done" hidden>
   <svg width="130" height="130" viewBox="0 0 24 24" fill="none" stroke="#17694f" stroke-width="1.8" role="img" aria-label="Saved"><circle cx="12" cy="12" r="10"></circle><path d="M7 12.5l3.2 3L17 9"></path></svg>
-  <h1>Saved</h1><div class="t" id="doneT"></div><p class="sub" id="doneK"></p>
-  <button class="btn" style="max-width:260px" onclick="$('done').hidden = true">Done</button>
+  <h1>Saved | تم الحفظ</h1><div class="t" id="doneT"></div><p class="sub" id="doneK"></p>
+  <button class="btn" style="max-width:260px" onclick="$('done').hidden = true">Done | تم</button>
 </div>
 
 <div class="wrap" id="adminLogin" hidden>
@@ -252,8 +255,16 @@
   window.google = {script: {get run() { return makeRun(() => {}, () => {}); }}};
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const $ = x => document.getElementById(x);
+  function DEV() {
+    try {
+      let d = localStorage.getItem('bd_dev');
+      if (!d) { d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem('bd_dev', d); }
+      return d;
+    } catch (e) { return ''; }
+  }
+  const ST = {'On time': 'On time · في الوقت', 'Late': 'Late · متأخر', 'Absent': 'Absent · غائب', 'Holiday': 'Holiday · إجازة رسمية', 'Day off': 'Day off · يوم راحة', 'Pending': 'Pending · قيد الانتظار'};
   const SECTIONS = ['login','homeTab','historyTab','profileTab','adminLogin','admin'];
-  let user, info, photo;
+  let user, info, photo, verified = 'No';
   function show(s) { SECTIONS.forEach(x => $(x).hidden = x !== s); $('nav').hidden = !['homeTab','historyTab','profileTab'].includes(s); $('anav').hidden = s !== 'admin'; $('hdr').classList.toggle('compact', s !== 'login' && s !== 'adminLogin'); }
   function page(p) { show(p); }
   function tab(t) {
@@ -286,14 +297,14 @@
     $('shiftTxt').textContent = r.branch + ' · ' + r.shift.replace(/–/g, '–');
     $('pName').textContent = r.name; $('pId').textContent = r.id; $('pBr').textContent = r.branch; $('pShift').textContent = r.shift;
     const b = $('bigBtn');
-    b.textContent = r.next === 'OUT' ? 'Punch Out' : 'Punch In';
+    b.innerHTML = r.next === 'OUT' ? 'Punch Out<small>تسجيل الانصراف</small>' : 'Punch In<small>تسجيل الحضور</small>';
     b.className = 'big' + (r.next === 'OUT' ? ' out' : '');
     b.disabled = !r.next;
-    if (!r.next) b.textContent = 'Done today';
+    if (!r.next) b.innerHTML = 'Done today<small>اكتمل اليوم</small>';
     const l = $('todayList'); l.textContent = '';
     r.punches.forEach(p => {
       const d = document.createElement('div'); d.className = 'card row';
-      const a = document.createElement('span'); const dot = document.createElement('span'); dot.className = 'dot' + (p.type === 'IN' ? '' : ' out'); a.append(dot, p.type === 'IN' ? 'Punch In' : 'Punch Out');
+      const a = document.createElement('span'); const dot = document.createElement('span'); dot.className = 'dot' + (p.type === 'IN' ? '' : ' out'); a.append(dot, p.type === 'IN' ? 'Punch In | الحضور' : 'Punch Out | الانصراف');
       const t = document.createElement('b'); t.textContent = p.time;
       d.append(a, t); l.appendChild(d);
     });
@@ -308,9 +319,50 @@
         $('msg').textContent = ''; render(r); tab('homeTab');
       })
       .withFailureHandler(() => $('lmsg').textContent = 'No connection. Try again. | أعد المحاولة')
-      .login(user[0], user[1]);
+      .login(user[0], user[1], DEV());
   }
-  function go() {
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const credKey = () => 'bd_cred_' + String(info.id).toLowerCase();
+  async function bioSupported() {
+    try { return !!(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; }
+  }
+  async function bioEnroll() {
+    const cred = await navigator.credentials.create({publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: {name: 'Bindayel Attendance'},
+      user: {id: new TextEncoder().encode(info.id), name: info.id, displayName: info.name},
+      pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}],
+      authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'},
+      timeout: 60000, attestation: 'none'}});
+    localStorage.setItem(credKey(), b64(cred.rawId));
+    google.script.run.bioOn(user[0], user[1], DEV());
+  }
+  async function bioCheck() {
+    await navigator.credentials.get({publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials: [{type: 'public-key', id: unb64(localStorage.getItem(credKey()))}],
+      userVerification: 'required', timeout: 60000}});
+  }
+  function bioReset() { try { localStorage.removeItem(credKey()); } catch (e) {} $('bioReset').hidden = true; $('msg').textContent = 'Setup cleared. Tap Punch again. | اضغط تسجيل مرة أخرى'; }
+  async function go() {
+    $('msg').textContent = ''; $('bioReset').hidden = true; verified = 'No';
+    if (await bioSupported()) {
+      try {
+        if (!localStorage.getItem(credKey())) await bioEnroll(); else await bioCheck();
+        verified = 'Yes';
+      } catch (e) {
+        if (e && e.name === 'NotAllowedError') {
+          $('msg').textContent = 'Verify with Face ID / fingerprint to punch | تحقق بالوجه أو البصمة';
+          $('bioReset').hidden = false;
+          return;
+        }
+        verified = 'No';
+      }
+    }
+    startPunch();
+  }
+  function startPunch() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('cam').value = ''; $('cam').click(); return; }
     $('msg').textContent = '';
     navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}, audio: false}).then(stream => {
@@ -349,11 +401,11 @@
         $('msg').textContent = '';
         render(r.info);
         $('doneT').textContent = r.time;
-        $('doneK').textContent = (r.type === 'IN' ? 'Punch In' : 'Punch Out') + ' recorded with photo';
+        $('doneK').textContent = (r.type === 'IN' ? 'Punch In recorded | تم تسجيل الحضور' : 'Punch Out recorded | تم تسجيل الانصراف');
         $('done').hidden = false;
       })
       .withFailureHandler(() => { $('bigBtn').disabled = false; $('msg').textContent = 'Not saved. Try again. | لم يتم الحفظ'; })
-      .punch(user[0], user[1], loc, photo);
+      .punch(user[0], user[1], loc, photo, DEV(), verified);
   }
   $('cam').onchange = () => {
     const f = $('cam').files[0];
@@ -361,7 +413,7 @@
     $('bigBtn').disabled = true;
     $('msg').textContent = 'Please wait... | انتظر';
     const img = new Image();
-    img.onerror = () => { $('bigBtn').disabled = false; $('msg').textContent = 'Photo error. Try again.'; };
+    img.onerror = () => { $('bigBtn').disabled = false; $('msg').textContent = 'Photo error. Try again. | حدث خطأ بالصورة'; };
     img.onload = () => {
       const k = Math.min(1, 640 / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
@@ -391,25 +443,25 @@
           L.append(ch, T);
           const sb = document.createElement('span');
           const k = {'On time':'ok','Late':'late','Absent':'no'}[d.status] || 'mute';
-          sb.className = 'pill ' + k; sb.textContent = d.status;
+          sb.className = 'pill ' + k; sb.textContent = ST[d.status] || d.status;
           c.append(L, sb); box.appendChild(c);
         });
       })
-      .withFailureHandler(() => $('hList').textContent = 'Not loaded. Try again.')
-      .history(user[0], user[1]);
+      .withFailureHandler(() => $('hList').textContent = 'Not loaded. Try again. | لم يتم التحميل')
+      .history(user[0], user[1], DEV());
   }
   function changeMyPin() {
     const n = $('new1').value.trim();
-    if (n !== $('new2').value.trim()) return $('pmsg').textContent = 'New passwords do not match';
+    if (n !== $('new2').value.trim()) return $('pmsg').textContent = 'New passwords do not match | كلمتا المرور غير متطابقتين';
     $('pmsg').textContent = 'Please wait...';
     google.script.run
       .withSuccessHandler(t => {
-        $('pmsg').textContent = t;
+        $('pmsg').textContent = t === 'Password changed' ? 'Password changed | تم تغيير كلمة المرور' : t;
         if (t !== 'Password changed') return;
         user[1] = n; $('old').value = $('new1').value = $('new2').value = '';
       })
-      .withFailureHandler(() => $('pmsg').textContent = 'Not changed. Try again.')
-      .changePin(user[0], $('old').value, n);
+      .withFailureHandler(() => $('pmsg').textContent = 'Not changed. Try again. | لم يتم التغيير')
+      .changePin(user[0], $('old').value, n, DEV());
   }
   function forgot() {
     const id = $('id').value.trim();
@@ -484,9 +536,10 @@
     D.staff.filter(s => (s[2] + ' ' + s[0]).toLowerCase().includes(q)).forEach(s => {
       const c = el('div', '', 'card');
       const top = el('div', '', 'row'); top.append(el('span', s[2] + ' · ' + s[0]), el('b', s[6] === 'No' ? 'Inactive' : 'Active', s[6] === 'No' ? 'mute' : 'ok'));
-      c.appendChild(top); c.appendChild(el('div', (s[5] || '') + ' · ' + (s[3] || '') + ' · Password ' + s[1], 'mute'));
+      c.appendChild(top); c.appendChild(el('div', (s[5] || '') + ' · ' + (s[3] || '') + ' · Password ' + s[1] + ' · Phone: ' + (s[7] ? 'registered' : 'not yet') + ' · Biometric: ' + (s[8] === 'Yes' ? 'on' : 'off'), 'mute'));
       const row = el('div', '', 'row'); row.style.marginTop = '8px';
       row.append(smallBtn('Edit', () => { $('eId').value = $('rId').value = s[0]; $('eName').value = s[2]; $('eDept').value = s[3]; $('eBranch').value = s[5]; $('eActive').value = s[6] === 'No' ? 'Inactive' : 'Active'; window.scrollTo(0, 0); }));
+      row.append(smallBtn('Reset phone', () => { if (confirm('Allow a new phone for ' + s[2] + '? Next login registers the new phone.')) call('resetDevice', [s[0]], setData); }));
       row.append(smallBtn('Delete', () => { if (confirm('Delete ' + s[2] + '? Old punches stay. Inactive is safer.')) call('removeStaff', [s[0]], setData); }, true));
       c.appendChild(row); box.appendChild(c);
     });
@@ -548,7 +601,7 @@
     rows.forEach(r => {
       const f = document.createElement('figure');
       if (r.img) { const i = document.createElement('img'); i.src = 'data:image/jpeg;base64,' + r.img; i.alt = r.name; f.appendChild(i); }
-      f.appendChild(el('figcaption', r.name + ' (' + r.id + ') ' + r.type + ' ' + r.time));
+      f.appendChild(el('figcaption', r.name + ' (' + r.id + ') ' + r.type + ' ' + r.time + (r.ver ? ' · Verified: ' + r.ver : '')));
       if (r.map) { const a = el('a', 'Map'); a.href = r.map; a.target = '_blank'; f.appendChild(a); }
       box.appendChild(f);
     });
