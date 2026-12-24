@@ -99,7 +99,6 @@
   <p class="msg" id="msg" role="status"></p>
   <button class="link" id="bioReset" hidden onclick="bioReset()">Reset Face ID / fingerprint setup | إعادة الإعداد</button>
   <div id="todayList"></div>
-  <input id="cam" type="file" accept="image/*" capture="user" hidden>
 </div>
 
 <div class="wrap" id="historyTab" hidden>
@@ -128,12 +127,6 @@
   <button data-t="historyTab" onclick="tab('historyTab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>History</span><small>السجل</small></button>
   <button data-t="profileTab" onclick="tab('profileTab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg><span>Profile</span><small>الملف الشخصي</small></button>
 </nav>
-
-<div id="camBox" hidden style="position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center">
-  <video id="vid" playsinline muted style="width:100%;max-height:80vh;object-fit:cover;transform:scaleX(-1)"></video>
-  <div id="count" style="position:absolute;font-size:120px;font-weight:800;color:#fff;text-shadow:0 2px 12px #000"></div>
-  <p style="color:#fff">Look at the camera | انظر إلى الكاميرا</p>
-</div>
 
 <div id="done" hidden>
   <svg width="130" height="130" viewBox="0 0 24 24" fill="none" stroke="#17694f" stroke-width="1.8" role="img" aria-label="Saved"><circle cx="12" cy="12" r="10"></circle><path d="M7 12.5l3.2 3L17 9"></path></svg>
@@ -196,14 +189,6 @@
     <div id="dlBox"></div>
   </div>
 
-  <div class="apage" id="aPhotos" hidden>
-    <h2 style="margin:4px 0">Photos</h2>
-    <input id="pDate" type="date" aria-label="Date">
-    <input id="pSearch" placeholder="Search name or emp code" aria-label="Search">
-    <button class="btn" onclick="getPhotos()">Show photos</button>
-    <div id="pics"></div>
-  </div>
-
   <div class="apage" id="aSetup" hidden>
     <h2 style="margin:4px 0">Branches</h2>
     <div class="card"><b>Add or edit branch</b>
@@ -234,7 +219,6 @@
   <button data-a="aToday" class="on" onclick="atab('aToday')">Today</button>
   <button data-a="aStaff" onclick="atab('aStaff')">Staff</button>
   <button data-a="aReports" onclick="atab('aReports')">Reports</button>
-  <button data-a="aPhotos" onclick="atab('aPhotos')">Photos</button>
   <button data-a="aSetup" onclick="atab('aSetup')">Setup</button>
   <button onclick="logout()">Logout</button>
 </nav>
@@ -278,7 +262,7 @@
   });
   function logout() {
     ['pass','pin','old','new1','new2'].forEach(i => $(i).value = '');
-    $('pmsg').textContent = ''; $('pics').textContent = ''; AP = ''; D = T = null;
+    $('pmsg').textContent = ''; AP = ''; D = T = null;
     user = null; show('login');
   }
   function tick() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Riyadh'}); }
@@ -363,32 +347,7 @@
     startPunch();
   }
   function startPunch() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('cam').value = ''; $('cam').click(); return; }
-    $('msg').textContent = '';
-    navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}, audio: false}).then(stream => {
-      const v = $('vid');
-      v.srcObject = stream;
-      $('camBox').hidden = false;
-      v.play().then(() => {
-        let n = 3;
-        $('count').textContent = n;
-        const t = setInterval(() => {
-          n--;
-          if (n > 0) return $('count').textContent = n;
-          clearInterval(t);
-          const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
-          const c = document.createElement('canvas');
-          c.width = v.videoWidth * k; c.height = v.videoHeight * k;
-          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-          photo = c.toDataURL('image/jpeg', 0.7).split(',')[1];
-          stream.getTracks().forEach(x => x.stop());
-          $('camBox').hidden = true; $('count').textContent = '';
-          afterPhoto();
-        }, 1000);
-      });
-    }).catch(() => { $('msg').textContent = 'Please allow the camera | اسمح بالكاميرا'; });
-  }
-  function afterPhoto() {
+    photo = '';
     $('bigBtn').disabled = true;
     $('msg').textContent = 'Please wait... | انتظر';
     send(null);
@@ -407,24 +366,6 @@
       .withFailureHandler(() => { $('bigBtn').disabled = false; $('msg').textContent = 'Not saved. Try again. | لم يتم الحفظ'; })
       .punch(user[0], user[1], loc, photo, DEV(), verified);
   }
-  $('cam').onchange = () => {
-    const f = $('cam').files[0];
-    if (!f) return;
-    $('bigBtn').disabled = true;
-    $('msg').textContent = 'Please wait... | انتظر';
-    const img = new Image();
-    img.onerror = () => { $('bigBtn').disabled = false; $('msg').textContent = 'Photo error. Try again. | حدث خطأ بالصورة'; };
-    img.onload = () => {
-      const k = Math.min(1, 640 / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = img.width * k; c.height = img.height * k;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      photo = c.toDataURL('image/jpeg', 0.7).split(',')[1];
-      URL.revokeObjectURL(img.src);
-      send(null);
-    };
-    img.src = URL.createObjectURL(f);
-  };
   function loadHistory() {
     $('hList').textContent = 'Loading...';
     google.script.run
@@ -513,7 +454,6 @@
     document.querySelectorAll('#anav button[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === t));
     if (t === 'aToday') { if (!$('tDate').value) $('tDate').value = TODAY; loadToday(); }
     if (t === 'aReports') { if (!$('rFrom').value) { $('rFrom').value = TODAY.slice(0, 8) + '01'; $('rTo').value = TODAY; } }
-    if (t === 'aPhotos' && !$('pDate').value) $('pDate').value = TODAY;
     window.scrollTo(0, 0);
   }
   let T = null;
@@ -596,16 +536,6 @@
       } catch (e) {}
     });
   }
-  function getPhotos() { call('photos', [$('pDate').value, $('pSearch').value], rows => {
-    const box = $('pics'); box.textContent = rows.length ? '' : 'No punches on this day';
-    rows.forEach(r => {
-      const f = document.createElement('figure');
-      if (r.img) { const i = document.createElement('img'); i.src = 'data:image/jpeg;base64,' + r.img; i.alt = r.name; f.appendChild(i); }
-      f.appendChild(el('figcaption', r.name + ' (' + r.id + ') ' + r.type + ' ' + r.time + (r.ver ? ' · Verified: ' + r.ver : '')));
-      if (r.map) { const a = el('a', 'Map'); a.href = r.map; a.target = '_blank'; f.appendChild(a); }
-      box.appendChild(f);
-    });
-  }); }
 </script>
 </body>
 </html>
